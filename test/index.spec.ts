@@ -5,7 +5,8 @@ import IndexPage from '~/pages/index.vue';
 describe('pages/index.vue', () => {
   it('renders the page heading', async () => {
     const wrapper = await mountSuspended(IndexPage);
-    expect(wrapper.get('h1').text()).toContain('Dice');
+    // deploy.yml の verify ジョブが公開後のページから同じ文字列を検索する
+    expect(wrapper.get('h1').text()).toContain('"Dice" web api');
   });
 
   it('renders the API URL link', async () => {
