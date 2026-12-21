@@ -2,7 +2,7 @@
 # dice-api.genzouw.com デプロイ
 # =============================================================================
 # main への push で nuxt generate の成果物を S3 へ同期し、CloudFront の
-# キャッシュを消す。
+# キャッシュを消してから、本番の疎通を確認する。
 #
 # 動的な /v1/dice は Lambda が担っており、この経路では触らない (genzouw.com
 # リポジトリの terraform/environments/aws/dice-api.tf が管理している)。
@@ -27,6 +27,7 @@ env:
   S3_BUCKET: genzouw-static-content
   S3_PREFIX: dice-api
   CLOUDFRONT_DISTRIBUTION_ID: E1WK9XHHSPQ270
+  SITE_URL: https://dice-api.genzouw.com
 
 jobs:
   build:
@@ -51,6 +52,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # CI (ci.yml) はこのワークフローと並行して動き、後続の push で取り消される
+      # こともあるため、その結果には頼らず、ここで失敗させて deploy を止める。
+      - run: npm run lint
+      - run: npm test
 
       # ドキュメントページには動的な要素が無いため静的化できる。生成物は
       # .output/public に出る。
@@ -136,8 +142,52 @@ jobs:
 
       # この distribution は dice-api 専用なので "/*" で問題ない。S3 バケットは
       # 他サブドメインと共有しているが、distribution は共有していない。
+      # 後続の verify ジョブが古いキャッシュを見ないよう、無効化の完了まで待つ。
       - name: Invalidate CloudFront cache
         run: |
-          aws cloudfront create-invalidation \
+          invalidation_id=$(aws cloudfront create-invalidation \
             --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
-            --paths "/*"
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
+
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+            --id "${invalidation_id}"
+
+  # 認証情報を持たないジョブに分ける。疎通確認だけが一時的な理由で失敗したときに、
+  # S3 への同期をやり直さず、このジョブだけを再実行できる。
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Verify documentation page
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 --retry-all-errors --max-time 15 \
+            -o "${RUNNER_TEMP}/index.html" "${SITE_URL}/"
+
+          # app/pages/index.vue の見出し。引用符は HTML 上でエスケープされる。
+          if ! grep -qE '(&quot;|")Dice(&quot;|") web api' "${RUNNER_TEMP}/index.html"; then
+            echo "::error::${SITE_URL}/ に期待する見出しがありません"
+            exit 1
+          fi
+
+      # /v1/dice はこのワークフローがデプロイしない Lambda が返すが、公開して
+      # いる API なので合わせて確認する。
+      - name: Verify API
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 --retry-all-errors --max-time 15 \
+            -o "${RUNNER_TEMP}/dice.json" "${SITE_URL}/v1/dice"
+
+          if ! jq -e '.dice | IN(1, 2, 3, 4, 5, 6)' "${RUNNER_TEMP}/dice.json"; then
+            echo "::error::${SITE_URL}/v1/dice が 1〜6 の整数を返していません"
+            exit 1
+          fi
