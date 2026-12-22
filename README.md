@@ -5,9 +5,14 @@
 [![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt.js&logoColor=white)](https://nuxt.com/)
 
 サイコロの出目をランダムに返すシンプルなWeb APIです。
-Nuxt 4 と Nitro サーバールートで実装されており、`GET /v1/dice` を叩くと 1〜6 の乱数を JSON で返します。
+`GET /v1/dice` を叩くと 1〜6 の乱数を JSON で返します。
 
 本番環境では <https://dice-api.genzouw.com/v1/dice> として公開しており、誰でも無料で利用できます。
+
+> [!IMPORTANT]
+> 本番の `/v1/dice` は、別リポジトリのインフラ定義で管理する AWS Lambda が応答します。
+> このリポジトリからデプロイするのは紹介ページ（静的サイト）だけです。
+> `server/routes/v1/dice.get.ts` はローカル確認用で、変更しても本番の API は変わりません。
 
 ## 目次
 
@@ -30,8 +35,8 @@ Nuxt 4 と Nitro サーバールートで実装されており、`GET /v1/dice` 
 - 1〜6 の整数を乱数で返すサイコロAPI（暗号論的乱数 `node:crypto` の `randomInt` を使用）
 - JSON 形式のシンプルなレスポンス（`{ "dice": <1-6> }`）
 - CORS 全許可（`Access-Control-Allow-Origin: *`）でフロントエンドから直接呼び出し可能
-- Nuxt 4 + Nitro サーバールートによる、フロントエンド（紹介ページ）と API の同梱配信
-- Docker / docker-compose による即時デプロイに対応
+- 紹介ページは Nuxt 4 で静的生成
+- ローカル確認用の Nitro サーバールートと Docker / docker-compose 構成を同梱
 - 認証不要・課金不要で無料利用可能
 
 ## デモ
@@ -58,6 +63,7 @@ curl --request GET --url https://dice-api.genzouw.com/v1/dice
 - ステータス: `200 OK`
 - Content-Type: `application/json`
 - `Access-Control-Allow-Origin: *`
+- `Cache-Control: no-store`
 
 ```json
 { "dice": 5 }
@@ -101,10 +107,10 @@ curl http://localhost:3000/v1/dice
 # => {"dice":3}
 ```
 
-### 本番ビルドと起動
+### サーバービルドと起動（ローカル確認用）
 
 ```bash
-# 本番向けビルド
+# サーバービルド
 npm run build
 
 # ビルド結果のプレビュー起動
@@ -115,14 +121,14 @@ npm run preview
 
 ## 開発
 
-| コマンド           | 説明                                       |
-| ------------------ | ------------------------------------------ |
-| `npm run dev`      | 開発サーバーを起動（HMR有効）              |
-| `npm run build`    | 本番用ビルドを生成                         |
-| `npm run preview`  | ビルド成果物をローカルでプレビュー         |
-| `npm run generate` | 静的サイトとして生成（※APIは動作しません） |
-| `npm run lint`     | ESLint でコードチェック                    |
-| `npm run test`     | Vitest によるテスト実行                    |
+| コマンド           | 説明                                 |
+| ------------------ | ------------------------------------ |
+| `npm run dev`      | 開発サーバーを起動（HMR有効）        |
+| `npm run build`    | ローカル確認用のサーバービルドを生成 |
+| `npm run preview`  | ビルド成果物をローカルでプレビュー   |
+| `npm run generate` | 本番へ配信する静的サイトを生成       |
+| `npm run lint`     | ESLint でコードチェック              |
+| `npm run test`     | Vitest によるテスト実行              |
 
 ### 環境変数
 
@@ -142,6 +148,8 @@ npm run test
 テストファイルは `test/` 配下に配置してください。
 
 ## Docker での実行
+
+ローカル確認用の構成です。本番では使いません。
 
 ### Dockerfile を使う
 
@@ -172,7 +180,7 @@ dice-api/
 ├── server/
 │   └── routes/
 │       └── v1/
-│           └── dice.get.ts   # GET /v1/dice エンドポイント
+│           └── dice.get.ts   # ローカル確認用の GET /v1/dice
 ├── app/                      # Nuxt 4 の srcDir（Vue アプリ側のコード）
 │   ├── pages/
 │   │   └── index.vue         # ランディングページ
@@ -184,7 +192,7 @@ dice-api/
 ├── public/                   # 静的アセット
 ├── test/                     # Vitest によるテストコード
 ├── nuxt.config.ts            # Nuxt 設定
-├── Dockerfile                # 本番コンテナビルド定義
+├── Dockerfile                # ローカル確認用コンテナの定義
 └── docker-compose.yml        # docker-compose 設定
 ```
 
