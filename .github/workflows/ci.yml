@@ -3,6 +3,9 @@ name: CI
 # Nuxt アプリの lint / test / build を検証する。
 # 他のワークフロー (actionlint 等) は ci-workflows の reusable workflow を呼ぶ
 # スタブだが、本ジョブはアプリ固有の npm スクリプトを叩くためリポジトリ内に持つ。
+# 必須チェック (context: "lint / test / build") のため paths フィルタ禁止。
+# job 名を変えるときは、genzouw/genzouw.com の terraform/environments/github/main.tf にある
+# required_status_checks_extra_contexts も合わせて変える (古い名前を待ち続けてマージできなくなる)。
 on:
   push:
     branches: [main]
