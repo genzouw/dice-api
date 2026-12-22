@@ -109,10 +109,6 @@ curl http://localhost:3000/v1/dice
 
 ### サーバービルドと起動（ローカル確認用）
 
-> [!WARNING]
-> 現状、サーバービルドの成果物は起動に失敗します（[#240](https://github.com/genzouw/dice-api/issues/240)）。
-> ローカル確認には `npm run dev` を使ってください。
-
 ```bash
 # サーバービルド
 npm run build
@@ -121,7 +117,7 @@ npm run build
 npm run preview
 ```
 
-ビルド成果物は `.output/` 配下に生成されます。起動の入口は `.output/server/index.mjs` です。
+ビルド成果物は `.output/` 配下に生成されます。`node .output/server/index.mjs` で起動できます。
 
 ## 開発
 
@@ -154,10 +150,6 @@ npm run test
 ## Docker での実行
 
 ローカル確認用の構成です。本番では使いません。
-
-> [!WARNING]
-> 現状、サーバービルドの成果物は起動に失敗します（[#240](https://github.com/genzouw/dice-api/issues/240)）。
-> ローカル確認には `npm run dev` を使ってください。
 
 ### Dockerfile を使う
 
