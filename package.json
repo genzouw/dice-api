@@ -40,7 +40,6 @@
     "esbuild": ">=0.28.1",
     "vite": "^8.2.0",
     "@nuxt/devtools": "4.3.0",
-    "@simple-git/argv-parser": "^3.0.0",
     "shell-quote": "^1.11.0"
   }
 }
