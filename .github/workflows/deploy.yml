@@ -115,7 +115,7 @@ jobs:
         with:
           # ロール ARN は秘密情報ではないため直接書く (dice-simulator と同じ)。
           # 引き受けられるかは AWS 側の信頼ポリシーが OIDC の subject で判定する。
-          role-to-assume: arn:aws:iam::107060754911:role/genzouw-github-actions-deploy
+          role-to-assume: arn:aws:iam::107060754911:role/genzouw-github-deploy-dice-api
           aws-region: ${{ env.AWS_REGION }}
 
       # 配信元の S3 バケットは他のサブドメインと共有しているため、自分の
