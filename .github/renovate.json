@@ -95,6 +95,19 @@
         "github-actions"
       ],
       "groupName": "github-actions"
+    },
+    {
+      "description": [
+        "genzouw/ci-workflows の更新は major / minor / patch で分けず、常に 1 本の PR にまとめる。",
+        "既定では major が別 PR になり、同じ uses 行を書き換える 2 本の PR が競合するため。"
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "genzouw/ci-workflows"
+      ],
+      "separateMajorMinor": false
     }
   ]
 }
