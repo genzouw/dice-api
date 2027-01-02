@@ -1,7 +1,7 @@
 # dice-api
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D22.19-brightgreen)](./package.json)
+[![Node](https://img.shields.io/badge/node-%5E22.22.3%20%7C%7C%20%5E24.15.0%20%7C%7C%20%3E%3D26.0.0-brightgreen)](./package.json)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt.js&logoColor=white)](https://nuxt.com/)
 
 サイコロの出目をランダムに返すシンプルなWeb APIです。
@@ -75,7 +75,7 @@ curl --request GET --url https://dice-api.genzouw.com/v1/dice
 
 ## 必要要件
 
-- [Node.js](https://nodejs.org/) `^22.19.0 || ^24.11.0 || >=26.0.0`（Nuxt 4.5 の要求に準拠）
+- [Node.js](https://nodejs.org/) `^22.22.3 || ^24.15.0 || >=26.0.0`（Nuxt の要求に準拠）
 - [npm](https://www.npmjs.com/)（または同等のパッケージマネージャ）
 - 任意: [Docker](https://www.docker.com/) / [Docker Compose](https://docs.docker.com/compose/)
 
